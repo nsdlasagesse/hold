@@ -4,10 +4,10 @@
   color-scheme:dark;
   --bottle:#0C3530;--deep:#072723;--panel:#15463F;--rule:#2B6157;--line:#6FA393;
   --mint:#E6F4EA;--sage:#A9CDBF;--petal:#8FE0BE;--saffron:#F4BE4F;--on-saffron:#2A1C00;--coral:#FFA08C;
-  --tabs:calc(4rem + env(safe-area-inset-bottom));
+  --side:1.25rem;--tabs:calc(4rem + env(safe-area-inset-bottom));
 }
 *,*::before,*::after{box-sizing:border-box}
-html{background:var(--bottle);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:1rem 0 calc(var(--tabs) + 1rem)}
+html{background:var(--bottle);scrollbar-width:thin;scrollbar-color:var(--line) var(--bottle);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:1rem 0 calc(var(--tabs) + 1rem)}
 body{margin:0;background:var(--bottle);color:var(--mint);font:400 1.0625rem/1.45 "Bricolage Grotesque",system-ui,sans-serif;font-optical-sizing:auto;-webkit-tap-highlight-color:transparent}
 /* An installed iPhone app follows the phone's text size only through this font. */
 @supports (font:-apple-system-body) and (-webkit-touch-callout:none){html{font:-apple-system-body}body{font-size:1rem}}
@@ -28,12 +28,17 @@ h1:focus-visible{outline:none}
 .no{color:var(--coral)}
 .go{color:var(--saffron);font-weight:600}
 .icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.screen{max-width:28rem;margin:0 auto;padding:calc(1.75rem + env(safe-area-inset-top)) 1.5rem calc(var(--tabs) + 2.5rem);display:flex;flex-direction:column;gap:1.25rem}
+.screen{max-width:28rem;margin:0 auto;padding:calc(1.75rem + env(safe-area-inset-top)) var(--side) calc(var(--tabs) + 2.5rem);display:flex;flex-direction:column;gap:1.25rem}
+/* What opens a screen is centred. Lists and fields run from edge to edge. */
+.screen > h1,.screen > p:not(.note){text-align:center}
+.screen > p:not(.note),.against li,.seal p,section:has(> .big) > p{text-wrap:balance}
+p,small{text-wrap:pretty}
+#before{display:grid;justify-items:center}
 .screen form{display:flex;flex-direction:column;gap:1.25rem}
 .screen section{display:flex;flex-direction:column;gap:.75rem;margin-top:1rem}
 .skip{position:absolute;left:1rem;top:-6rem;z-index:9;background:var(--saffron);color:var(--on-saffron);padding:.75rem 1rem;border-radius:1rem}
 .skip:focus{top:1rem}
-.alert{background:var(--panel);padding:calc(1rem + env(safe-area-inset-top)) 1.5rem 1rem;display:grid;gap:.75rem}
+.alert{background:var(--panel);padding:calc(1rem + env(safe-area-inset-top)) var(--side) 1rem;display:grid;gap:.75rem}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;margin:-.75rem 0 -.5rem -.4rem}
 .back{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding-right:.75rem;text-decoration:none}
 .top button{min-height:44px;padding-left:.75rem;color:var(--petal)}

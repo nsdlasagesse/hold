@@ -145,11 +145,12 @@ export function Bar({ share, over }: { share: number; over?: boolean }) {
   return <span class={`bar ${over ? 'over' : ''}`} aria-hidden="true"><i style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} /></span>;
 }
 
+/** An amount sits on the right edge, in line with the rest of the screen. Only rows without one carry an arrow. */
 export function LinkRow({ to, title, detail, aside }: { to: string; title: string; detail?: ComponentChildren; aside?: string }) {
   return (
     <li><a class="row" href={`#/${to}`}>
       <span><b>{title}</b>{detail && <small>{detail}</small>}</span>
-      {aside && <b class="end">{aside}</b>}<Icon name="chevron" size={18} />
+      {aside ? <b class="end">{aside}</b> : <Icon name="chevron" size={18} />}
     </a></li>
   );
 }
