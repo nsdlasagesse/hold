@@ -62,6 +62,19 @@ export function freeMoney(s: State, month: Month): number {
   return p.income + cameIn(s, month) + carried(s, month) - set - unplannedOf(s, month);
 }
 
+/** What the plan did not foresee: wants, health, and anything over a planned amount. */
+export function spentOutside(s: State, month: Month): number {
+  const p = planFor(s, month);
+  return p ? p.income + cameIn(s, month) + carried(s, month) - planTotal(p, month) - freeMoney(s, month) : 0;
+}
+
+/** The month to look back on: the one just over during the first week, until its review is written. */
+export function reviewMonth(s: State, today: Day): { month: Month; due: boolean } {
+  const month = toMonth(today), before = addMonths(month, -1), r = s.reviews[before];
+  const due = today.slice(8) <= '07' && !!s.plans[0] && s.plans[0].from <= before && !(r?.good.trim() || r?.better.trim());
+  return { month: due ? before : month, due };
+}
+
 /** Food spent since Monday. */
 export function foodThisWeek(s: State, today: Day): number {
   const from = mondayOf(today), to = addDays(from, 6);

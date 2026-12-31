@@ -1,4 +1,4 @@
-/** Moves between screens the way an iPhone does: a real way back, kept scroll, the right slide. */
+/** Moves between screens the way an iPhone does: a real way back and a kept scroll. */
 
 const path = () => location.hash.replace(/^#\/?/, '') || 'today';
 type Swap = 'push' | 'pop' | 'tab';
@@ -12,7 +12,7 @@ let swap: Swap | null = null;
 /** A tab waiting for the history to return to its first entry. */
 let pending: { id: string; as: Swap } | null = null;
 let base: number | null = null;
-let gesture = false, landing = 0, left = '';
+let landing = 0, left = '';
 
 if (typeof window !== 'undefined') {
   history.scrollRestoration = 'manual';
@@ -24,8 +24,6 @@ if (typeof window !== 'undefined') {
   history.replaceState({ at }, '');
   paths[at] = path();
   addEventListener('popstate', (e) => {
-    // The phone already drew the edge swipe: a second slide would look broken.
-    gesture = e.hasUAVisualTransition === true;
     if (pending) land(typeof e.state?.at === 'number' ? e.state.at : 0);
   });
 }
@@ -65,8 +63,6 @@ export function arrive(): string {
   base = null;
   paths[at] = to;
   try { sessionStorage.setItem(PATHS, JSON.stringify(paths)); } catch { /* only a reload would miss it */ }
-  document.documentElement.dataset.nav = gesture ? 'none' : move;
-  gesture = false;
   return to;
 }
 export const currentPath = path;

@@ -8,9 +8,19 @@ const KEY = 'hold-backup-day';
 export const isInstalled = (): boolean =>
   matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
+/** How to install, in the words of the phone in hand. The browsers inside social apps cannot do it. */
+export function installSteps(ua = navigator.userAgent): string {
+  const android = /Android/.test(ua);
+  if (/Instagram|FBAN|FBAV|TikTok|musical_ly|LinkedInApp|Snapchat/.test(ua)) return `Open this page in ${android ? 'Chrome' : 'Safari'} first, then add Hold to your home screen.`;
+  return android ? 'Open the browser menu, then Add to Home screen.' : 'Tap Share, then Add to Home Screen.';
+}
+
 export function lastBackup(): string | null {
   try { return localStorage.getItem(KEY); } catch { return null; }
 }
+
+/** In a phone's browser tab: the browser may erase everything after a week without a visit. */
+export const inPhoneTab = (): boolean => !isInstalled() && matchMedia('(pointer: coarse)').matches;
 
 let sharing = false;
 /** True once the file has really left the app. `raw` exports unreadable data as it is. */

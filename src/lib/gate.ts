@@ -57,6 +57,11 @@ export function waitDays(price: number, s: Settings, now: number): number {
   const { small, large } = limitsOn(s, now);
   return price <= small ? 1 : price <= large ? 3 : 30;
 }
+/** Why the wait is that long: a wait with no reason is the one people skip. */
+export function waitReason(price: number, s: Settings, now: number): string {
+  const { small, large } = limitsOn(s, now), days = waitDays(price, s, now);
+  return days === 1 ? `1 day, for a price up to ${euro(small)}` : days === 3 ? `3 days, for a price up to ${euro(large)}` : `30 days, for a price over ${euro(large)}`;
+}
 /** The same hour, `n` days later, whatever the clocks do. A wait never ends at night. */
 export function waitUntil(now: number, days: number): number {
   const d = new Date(now);
@@ -88,5 +93,5 @@ export function reasonsAgainst(d: Draft, free: number, askedAt: number): string[
   return out;
 }
 
-/** Money the owner did not spend. It only grows: buying something never takes it back. */
+/** Money the owner did not spend. A dropped purchase that was bought all the same leaves it. */
 export const moneyKept = (all: Purchase[]): number => all.reduce((sum, p) => (p.status === 'dropped' ? sum + p.price : sum), 0);

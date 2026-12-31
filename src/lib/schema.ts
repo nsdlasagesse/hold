@@ -30,7 +30,7 @@ const state = obj({
     kind: oneOf('food', 'subscriptions', 'savings', 'investments', 'debts', 'want', 'transport', 'health', 'other', 'in', 'unsave', 'borrow'),
   })),
   purchases: list(obj({
-    ...draft, id: str, askedAt: num, until: num, night: bool, status: oneOf('waiting', 'bought', 'dropped'), decidedAt: nil(num), reason: str,
+    ...draft, id: str, askedAt: num, until: num, night: bool, status: oneOf('waiting', 'bought', 'dropped'), decidedAt: nil(num), droppedAt: opt(num), reason: str,
   })),
   draft: nil(obj(draft)),
   reviews: map(month, obj({ good: str, better: str })),

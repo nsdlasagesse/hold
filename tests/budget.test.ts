@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { carried, debtLeft, foodThisWeek, foodWeeks, freeMoney, planFor, planTotal, savedTotal, withPlan } from '../src/lib/budget';
-import { yearMonths } from '../src/lib/date';
+import { carried, debtLeft, foodThisWeek, foodWeeks, freeMoney, planFor, planTotal, reviewMonth, savedTotal, spentOutside, withPlan } from '../src/lib/budget';
+import { lastMonths } from '../src/lib/date';
 import { entry, plan, state } from './helpers';
 
 describe('free money', () => {
@@ -40,7 +40,7 @@ it('adds what existed before the app', () => {
 });
 
 it('sets every food week of the year aside, each in one month', () => {
-  const weeks = yearMonths('2027').map(foodWeeks);
+  const weeks = lastMonths('2027-12').map(foodWeeks);
   expect(weeks).toEqual([4, 4, 5, 4, 5, 4, 4, 5, 4, 4, 5, 4]);
   expect(weeks.reduce((a, b) => a + b)).toBe(52);
 });
@@ -59,4 +59,19 @@ describe('an overspent month', () => {
 it('takes money back from savings, and adds what was borrowed', () => {
   const s = state({ start: { savings: 30000, investments: 0, debt: 1000 }, entries: [entry('unsave', 25000), entry('health', 25000), entry('borrow', 5000)] });
   expect([savedTotal(s), debtLeft(s), freeMoney(s, '2027-01')]).toEqual([5000, 6000, 45000]);
+});
+
+it('explains the free money: what comes in, minus the plan, minus the rest', () => {
+  const s = state({ entries: [entry('want', 3500), entry('subscriptions', 2600), entry('food', 5000)] });
+  expect(spentOutside(s, '2027-01')).toBe(3500 + 600);
+  expect(100000 - planTotal(plan(), '2027-01') - spentOutside(s, '2027-01')).toBe(freeMoney(s, '2027-01'));
+});
+it('looks back on the month just over during its first week, until the review is written', () => {
+  const s = state(), done = state({ reviews: { '2027-01': { good: 'Cooked more', better: '' } } });
+  expect([reviewMonth(s, '2027-02-07'), reviewMonth(s, '2027-02-08'), reviewMonth(done, '2027-02-02'), reviewMonth(s, '2027-01-02')]).toEqual([
+    { month: '2027-01', due: true }, { month: '2027-02', due: false }, { month: '2027-02', due: false }, { month: '2027-01', due: false }]);
+});
+it('keeps twelve months in the chart across a new year', () => {
+  const m = lastMonths('2027-01');
+  expect([m.length, m[0], m[11]]).toEqual([12, '2026-02', '2027-01']);
 });

@@ -8,7 +8,8 @@ const CUT: Cut = { rings: 7, rx: 4.6, ry: 44, shrink: 1.6 };
 function cutOf(seed: string): Cut {
   let h = 7;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return { rings: 4 + (h % 3), rx: 4 + ((h >> 3) % 5) * 0.9, ry: 40 + ((h >> 6) % 4) * 2, shrink: ((h >> 9) % 5) * 1.6 };
+  // Never thinner than the plain one: dropping earns the richer engraving.
+  return { rings: 7 + (h % 2), rx: 4.4 + ((h >> 3) % 4) * 0.4, ry: 40 + ((h >> 6) % 4) * 2, shrink: ((h >> 9) % 5) * 1.2 };
 }
 
 export function Rosette({ filled = PETALS, size = 220, seed, draw = false }: { filled?: number; size?: number; seed?: string; draw?: boolean }) {

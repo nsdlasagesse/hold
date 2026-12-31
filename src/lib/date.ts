@@ -26,7 +26,8 @@ export function addMonths(month: Month, n: number): Month {
   const d = new Date(y, m - 1 + n, 1, 12);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
 }
-export const yearMonths = (year: string): Month[] => Array.from({ length: 12 }, (_, i) => `${year}-${pad(i + 1)}`);
+/** The twelve months that end with this one: a new year never empties the chart. */
+export const lastMonths = (month: Month): Month[] => Array.from({ length: 12 }, (_, i) => addMonths(month, i - 11));
 
 const say = (day: Day, o: Intl.DateTimeFormatOptions) => fromDay(day).toLocaleDateString('en-GB', o);
 export const monthName = (month: Month): string => say(`${month}-01`, { month: 'long' });

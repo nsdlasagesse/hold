@@ -26,6 +26,8 @@ export interface Purchase extends Draft {
   night: boolean;
   status: 'waiting' | 'bought' | 'dropped';
   decidedAt: number | null;
+  /** Set when it was dropped first, then bought all the same. */
+  droppedAt?: number;
   /** Why it was bought before the end of the wait, or over the free money. */
   reason: string;
 }

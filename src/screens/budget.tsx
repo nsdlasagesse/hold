@@ -1,5 +1,5 @@
 /** The month's money: the plan, what was spent, and each movement. */
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { removeEntry, saveEntry } from '../lib/actions';
 import { INCOMING, KIND_NAME, PLANNED, UNPLANNED, cameIn, carried, foodWeeks, freeMoney, inMonth, planFor, planTotal, planned, sumOf, usedOf, withPlan } from '../lib/budget';
@@ -18,6 +18,7 @@ export function Budget() {
   const s = useStore(), current = toMonth(useToday()), [month, setMonth] = useState<Month>(current);
   const plan = planFor(s, month)!, list = inMonth(s, month), free = freeMoney(s, month), owed = carried(s, month);
   const entries = [...list].sort((a, b) => b.day.localeCompare(a.day));
+  const plans = PLANNED.filter((k) => planned(plan, k, month) > 0 || usedOf(s, month, k) > 0);
   const other = UNPLANNED.filter((k) => sumOf(list, k) > 0);
   return (
     <Screen title="Budget">
@@ -30,12 +31,12 @@ export function Budget() {
       {owed < 0 && <p class="no">{euro(-owed)} overspent before {monthName(month)} is taken off.</p>}
       <a class="btn" href="#/budget/add">Record money in or out</a>
       <Section title="The plan" aside={<a href="#/budget/plan">Change it</a>}>
-        <ul class="list">{PLANNED.filter((k) => planned(plan, k, month) > 0 || usedOf(s, month, k) > 0).map((k) => {
+        {plans.length === 0 ? <p class="soft">Nothing is planned yet.</p> : <ul class="list">{plans.map((k) => {
           const done = usedOf(s, month, k), goal = planned(plan, k, month), over = done > goal && (k === 'food' || k === 'subscriptions' || k === 'transport');
           return <li key={k} class="line"><p><span>{KIND_NAME[k]}</span><b class={over ? 'no' : ''}>{euro(done)} of {euro(goal)}</b></p>
             <Bar share={goal ? done / goal : 1} over={over} />
             {k === 'food' && <small>{foodWeeks(month)} weeks, each in the month of its Monday</small>}</li>;
-        })}</ul>
+        })}</ul>}
       </Section>
       {other.length > 0 && <Section title="Outside the plan"><dl class="list">{other.map((k) => <div key={k} class="row"><dt>{KIND_NAME[k]}</dt><dd>{euro(sumOf(list, k))}</dd></div>)}</dl></Section>}
       <Section title="Movements">
@@ -64,7 +65,7 @@ export function EntryForm({ id }: { id?: string }) {
     history.length > 1 && !old ? history.back() : goBack(up);
   };
   return (
-    <Screen title={old ? 'Change this movement' : 'Money in or out'} back={old ? up : ['today', up]}>
+    <Screen title={old ? 'Change this movement' : 'Money in or out'} back={old ? up : ['today', up]} class="entry">
       <form onSubmit={submit} noValidate>
         <MoneyField label="Amount" value={amount} onChange={setAmount} error={tried && amount === 0 ? 'Write an amount.' : undefined} />
         <Choice label="Which way?" options={[{ value: 'out', text: 'Money out' }, { value: 'in', text: 'Money in' }]} value={isIn(kind) ? 'in' : 'out'} onChange={(v) => setKind(v === 'in' ? 'in' : 'food')} />
@@ -89,15 +90,16 @@ const FIELDS: { key: Exclude<keyof Plan, 'from'>; label: string; hint?: string }
 ];
 
 /** The plan's amounts, with the free money worked out as they are typed. */
-export function PlanFields({ action, onSave, children }: { action: string; onSave: (p: Plan) => void; children?: ComponentChildren }) {
+export function PlanFields({ action, first, onSave, children }: { action: string; first?: boolean; onSave: (p: Plan) => void; children?: ComponentChildren }) {
   const month = toMonth(toDay());
   const [p, set] = useState<Record<string, number | null>>(() => ({ ...(planFor(getState(), month) ?? { income: 0, foodWeek: 0, transport: 0, subscriptions: 0, savings: 0, investments: 0, debts: 0 }) }) as never);
   const ok = FIELDS.every((f) => p[f.key] !== null), full = { ...p, from: month } as unknown as Plan, left = ok ? full.income - planTotal(full, month) : 0;
   const [tried, setTried] = useState(false);
   return (
     <form noValidate onSubmit={(e) => { e.preventDefault(); setTried(true); if (ok && full.income > 0) onSave(full); else showError(e); }}>
-      {FIELDS.map((f) => <MoneyField key={f.key} label={f.label} hint={f.hint} value={p[f.key]} onChange={(v) => set((x) => ({ ...x, [f.key]: v }))}
-        error={tried && f.key === 'income' && p.income === 0 ? 'Write what comes in each month.' : undefined} />)}
+      {FIELDS.map((f) => <Fragment key={f.key}><MoneyField label={f.label} hint={f.hint} value={p[f.key]} onChange={(v) => set((x) => ({ ...x, [f.key]: v }))}
+        error={tried && f.key === 'income' && p.income === 0 ? 'Write what comes in each month.' : undefined} />
+        {first && f.key === 'income' && <p class="soft">The rest is optional. You can add it later in Settings.</p>}</Fragment>)}
       {children}
       <p class="sum" role="status">{!ok ? 'One amount cannot be read.' : left < 0 ? <span class="no">This plan spends {euro(-left)} more than comes in.</span> : <><b>{euro(planTotal(full, month))}</b> has a job, <b>{euro(left)}</b> stays free.</>}</p>
       <button class="btn">{action}</button>

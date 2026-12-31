@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { closeDraft, decide, removeEntry, saveEntry } from '../src/lib/actions';
+import { installSteps } from '../src/lib/device';
+import { boughtAfterAll, closeDraft, decide, leaveDraft, removeEntry, saveEntry } from '../src/lib/actions';
 import { addDays, addMonths, sayDay } from '../src/lib/date';
 import { euro, toCents, toField } from '../src/lib/money';
 import { emptyState, parseState } from '../src/lib/schema';
+import { moneyKept } from '../src/lib/gate';
 import { getState, replace } from '../src/lib/store';
 import { draft, entry, purchase, state } from './helpers';
 
@@ -66,4 +68,26 @@ describe('actions', () => {
     removeEntry(id);
     expect(getState().entries).toEqual([]);
   });
+});
+
+it('gives the install steps of the phone in hand', () => {
+  expect(installSteps('iPhone Safari')).toContain('Share');
+  expect(installSteps('Linux; Android 15 Chrome')).toContain('browser menu');
+  expect(installSteps('iPhone Instagram 300')).toContain('Safari first');
+  expect(installSteps('Android LinkedInApp')).toContain('Chrome first');
+});
+
+it('takes a purchase bought after all out of the money kept, and records it once', () => {
+  replace(state({ purchases: [purchase({ status: 'dropped', decidedAt: 5 })] }));
+  boughtAfterAll('p', 9);
+  boughtAfterAll('p', 10);
+  const s = getState();
+  expect([moneyKept(s.purchases), s.purchases[0].droppedAt, s.purchases[0].decidedAt]).toEqual([0, 5, 9]);
+  expect(s.entries.map((e) => [e.kind, e.amount, e.purchase])).toEqual([['want', 2400, 'p']]);
+  expect(parseState(JSON.stringify(s))).toEqual(s);
+});
+it('counts nothing when the questions are left before the end', () => {
+  replace(state({ draft: draft({ answers: { health: 'no' } }) }));
+  leaveDraft();
+  expect([getState().draft, getState().purchases, getState().entries]).toEqual([null, [], []]);
 });

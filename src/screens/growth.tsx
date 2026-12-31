@@ -1,6 +1,6 @@
 /** What grows: money kept, savings, investments, and the monthly review. */
-import { debtLeft, inMonth, investedTotal, netSaved, planFor, savedTotal, sumOf } from '../lib/budget';
-import { addMonths, monthName, monthYear, toMonth, yearMonths } from '../lib/date';
+import { debtLeft, inMonth, investedTotal, netSaved, planFor, reviewMonth, savedTotal, sumOf } from '../lib/budget';
+import { addMonths, lastMonths, monthName, monthYear, toMonth } from '../lib/date';
 import { moneyKept } from '../lib/gate';
 import { useToday } from '../lib/hooks';
 import { euro } from '../lib/money';
@@ -14,11 +14,12 @@ import { Rosette } from '../ui/rosette';
 const SHOWN = 12;
 
 export function Growth() {
-  const s = useStore(), month = toMonth(useToday()), year = month.slice(0, 4);
+  const s = useStore(), today = useToday(), month = toMonth(today), review = reviewMonth(s, today).month;
   const dropped = s.purchases.filter((p) => p.status === 'dropped').sort((a, b) => b.decidedAt! - a.decidedAt!);
-  const months = yearMonths(year).map((m) => ({ m, saved: Math.max(0, netSaved(inMonth(s, m))) }));
+  const months = lastMonths(month).map((m) => ({ m, saved: Math.max(0, netSaved(inMonth(s, m))) }));
   const goal = planFor(s, month)!.savings, top = Math.max(goal, ...months.map((x) => x.saved), 1);
-  const inYear = months.reduce((sum, x) => sum + x.saved, 0), saved = savedTotal(s), debt = debtLeft(s);
+  const inAll = months.reduce((sum, x) => sum + x.saved, 0), saved = savedTotal(s), debt = debtLeft(s), invested = investedTotal(s);
+  const invests = invested > 0 || planFor(s, month)!.investments > 0, owes = debt > 0 || s.start.debt > 0;
   return (
     <Screen title="Growth">
       <Section title="Money you kept">
@@ -31,7 +32,7 @@ export function Growth() {
           </>
         )}
       </Section>
-      <Section title={`Savings ${year}`} aside={`${euro(inYear)} this year`}>
+      <Section title="Savings, last 12 months" aside={euro(inAll)}>
         <div class="chart" role="img" aria-label={`Savings by month, goal ${euro(goal)}. ${months.filter((x) => x.saved).map((x) => `${monthName(x.m)} ${euro(x.saved)}`).join(', ') || 'Nothing saved yet'}.`}>
           {goal > 0 && <i class="goal" style={{ bottom: `calc(1.5rem + ${goal / top} * 7rem)` }}><span>{euro(goal)}</span></i>}
           {months.map((x) => <span key={x.m} class={x.m === month ? 'now' : ''}><i style={{ height: `${(x.saved / top) * 7}rem` }} />{monthName(x.m)[0]}</span>)}
@@ -42,14 +43,14 @@ export function Growth() {
           ? <div class="line"><p><span>{Math.floor((saved * 100) / s.fundTarget)}%</span><b>{euro(saved)} of {euro(s.fundTarget)}</b></p><Bar share={saved / s.fundTarget} /></div>
           : <p class="soft">{euro(saved)} saved so far. <a href="#/settings">Set a target</a> to follow it here.</p>}
       </Section>
-      <Section title="Investments and debt">
+      {(invests || owes) && <Section title={invests && owes ? 'Investments and debt' : invests ? 'Investments' : 'Debt'}>
         <dl class="list">
-          <div class="row"><dt>Invested in all</dt><dd>{euro(investedTotal(s))}</dd></div>
-          {(debt > 0 || s.start.debt > 0) && <div class="row"><dt>Debt left</dt><dd>{debt ? euro(debt) : 'Paid back'}</dd></div>}
+          {invests && <div class="row"><dt>Invested in all</dt><dd>{euro(invested)}</dd></div>}
+          {owes && <div class="row"><dt>Debt left</dt><dd>{debt ? euro(debt) : 'Paid back'}</dd></div>}
         </dl>
-      </Section>
+      </Section>}
       <ul class="list">
-        <LinkRow to={`growth/review/${month}`} title="Review of the month" detail={monthYear(month)} />
+        <LinkRow to={`growth/review/${review}`} title="Review of the month" detail={monthYear(review)} />
         <LinkRow to="growth/rules" title="My money rules" detail={`${RULES.length} rules`} />
         <LinkRow to="settings" title="Settings" detail="Plan, waits, backup" />
       </ul>

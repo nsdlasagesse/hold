@@ -31,6 +31,21 @@ export function closeDraft(to: Purchase['status'], reason = '', now = Date.now()
   return id;
 }
 
+/** Leaves the questions before the end. Nothing was decided, so nothing counts as money kept. */
+export const leaveDraft = (): void => update((s) => { s.draft = null; });
+
+/** Dropped, then bought all the same: it is spent money, so it leaves the money kept. */
+export function boughtAfterAll(id: string, now = Date.now()): void {
+  update((s) => {
+    const p = s.purchases.find((x) => x.id === id);
+    if (p?.status !== 'dropped') return;
+    p.droppedAt = p.decidedAt!;
+    p.status = 'bought';
+    p.decidedAt = now;
+    s.entries.push(book(p, now));
+  });
+}
+
 export function decide(id: string, to: 'bought' | 'dropped', reason = '', now = Date.now()): void {
   update((s) => {
     const p = s.purchases.find((x) => x.id === id);

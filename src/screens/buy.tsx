@@ -1,9 +1,9 @@
 /** The purchase gate, one question per screen. */
 import { useState } from 'preact/hooks';
-import { closeDraft } from '../lib/actions';
+import { closeDraft, leaveDraft } from '../lib/actions';
 import { freeMoney } from '../lib/budget';
 import { fromDay, sayDay, toDay, toMonth } from '../lib/date';
-import { PETALS, QUESTIONS, firstOpen, isNight, isReason, numberOf, petals, reasonsAgainst, waitDays, waitUntil } from '../lib/gate';
+import { PETALS, QUESTIONS, firstOpen, isNight, isReason, numberOf, petals, reasonsAgainst, waitDays, waitReason, waitUntil } from '../lib/gate';
 import { useNow } from '../lib/hooks';
 import { euro } from '../lib/money';
 import { go, goTab } from '../lib/nav';
@@ -14,6 +14,11 @@ import { MoneyField, Screen, TextField, showError, toast } from '../ui/parts';
 import { Rosette } from '../ui/rosette';
 
 const step = (n: number) => `buy/${n < QUESTIONS.length ? n + 1 : 'verdict'}`;
+
+/** Giving up must be the easiest thing to do here. */
+function Leave({ name }: { name: string }) {
+  return <button onClick={() => { leaveDraft(); toast(`${name} dropped.`); goTab('today', false); }}>Drop it</button>;
+}
 
 function Start() {
   const { draft } = useStore();
@@ -31,9 +36,9 @@ function Start() {
     go(step(firstOpen(next.answers)));
   };
   return (
-    <Screen title="What do you want to buy?" back="today" class="gate">
+    <Screen title="What do you want to buy?" back="today" action={draft && <Leave name={draft.name} />} class="gate">
       <form onSubmit={submit} noValidate>
-        <TextField label="The item" value={name} onChange={setName} error={tried && !name.trim() ? 'Name the item.' : undefined} />
+        <TextField label="The item" value={name} onChange={setName} next error={tried && !name.trim() ? 'Name the item.' : undefined} />
         <MoneyField label="Its full price" hint="Delivery and every payment included." value={price} onChange={setPrice} error={tried && price === 0 ? 'Write its price.' : undefined} />
         <p class="soft">Eight questions, then a wait.</p>
         <blockquote><p>{rule}</p><p class="soft">{why}</p></blockquote>
@@ -51,7 +56,7 @@ function Ask({ index, draft }: { index: number; draft: Draft }) {
   };
   const field = q.write?.field;
   return (
-    <Screen title={q.text} back={index ? step(index - 1) : 'buy'} class="gate" before={
+    <Screen title={q.text} back={index ? step(index - 1) : 'buy'} action={<Leave name={draft.name} />} class="gate" before={
       <div class="seal"><p class="soft item">{draft.name}, {euro(draft.price)}</p><Rosette filled={petals(draft.answers)} draw />
         <p class="soft">{n ? `Question ${n} of ${PETALS}` : 'One more look'}</p></div>}>
       {field && q.write && <TextField alone label={q.write.label} value={draft[field]} onChange={(v) => update((s) => { if (s.draft) s.draft[field] = v; })} />}
@@ -75,7 +80,7 @@ function Verdict({ draft }: { draft: Draft }) {
   return (
     <Screen title={against.length ? `Not today. Ask me again ${when}.` : `It holds up. Let it rest until ${when.replace(/^on /, '')}.`} back={step(QUESTIONS.length - 1)} class="gate" before={
       <div class="seal"><p class="soft item">{draft.name}, {euro(draft.price)}</p><Rosette filled={PETALS - 1} draw />
-        <p class="soft">{isNight(now) ? 'It is past midnight' : 'It is before midnight'}. The last petal is the wait.</p></div>}>
+        <p class="soft">Question 7, answered by Hold: it is {isNight(now) ? 'past' : 'before'} midnight. Question 8 is the wait: {waitReason(draft.price, s.settings, now)}.</p></div>}>
       {against.length > 0 && <ul class="against">{against.map((t) => <li key={t}>{t}</li>)}</ul>}
       <div class="answers">
         <button class="btn" onClick={() => end('waiting')}>Wait until {when.replace(/^on /, '')}</button>

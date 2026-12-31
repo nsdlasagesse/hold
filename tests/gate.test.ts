@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PETALS, QUESTIONS, firstOpen, isNight, isReady, isReason, limitsOn, moneyKept, numberOf, petals, reasonsAgainst, waitDays, waitUntil, withLimits } from '../src/lib/gate';
+import { PETALS, QUESTIONS, firstOpen, isNight, isReady, isReason, limitsOn, moneyKept, numberOf, petals, reasonsAgainst, waitDays, waitReason, waitUntil, withLimits } from '../src/lib/gate';
 import { emptyState } from '../src/lib/schema';
 import { draft, purchase } from './helpers';
 
@@ -19,6 +19,8 @@ it('gives a petal per question, none for the added step', () => {
 describe('the wait', () => {
   const s = emptyState().settings;
   it('grows with the price', () => expect([1, 2000, 2001, 10000, 10001].map((p) => waitDays(p, s, at(14)))).toEqual([1, 1, 3, 3, 30]));
+  it('says why it is that long', () => expect([2000, 2001, 10001].map((p) => waitReason(p, s, at(14)))).toEqual(
+    ['1 day, for a price up to €20', '3 days, for a price up to €100', '30 days, for a price over €100']));
   it('ends at the same hour, even when the clocks change', () => {
     const end = new Date(waitUntil(new Date(2027, 2, 27, 18, 30).getTime(), 3));
     expect([end.getDate(), end.getHours(), end.getMinutes()]).toEqual([30, 18, 30]);

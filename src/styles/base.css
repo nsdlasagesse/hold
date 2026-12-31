@@ -34,7 +34,9 @@ h1:focus-visible{outline:none}
 .skip{position:absolute;left:1rem;top:-6rem;z-index:9;background:var(--saffron);color:var(--on-saffron);padding:.75rem 1rem;border-radius:1rem}
 .skip:focus{top:1rem}
 .alert{background:var(--panel);padding:calc(1rem + env(safe-area-inset-top)) 1.5rem 1rem;display:grid;gap:.75rem}
-.back{align-self:flex-start;display:inline-flex;align-items:center;gap:.25rem;min-height:44px;margin:-.75rem 0 -.5rem -.4rem;padding-right:.75rem;text-decoration:none}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;margin:-.75rem 0 -.5rem -.4rem}
+.back{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding-right:.75rem;text-decoration:none}
+.top button{min-height:44px;padding-left:.75rem;color:var(--petal)}
 .tabs{position:fixed;inset:auto 0 0;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom);background:var(--deep);display:flex;justify-content:center;z-index:5}
 .tabs a{flex:1;max-width:7rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;font-size:min(.85rem,5.4vw);color:var(--sage);text-decoration:none}
 .tabs a[aria-current]{color:var(--mint);font-weight:600}

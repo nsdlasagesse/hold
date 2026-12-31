@@ -20,9 +20,9 @@ export function Big({ cents }: { cents: number }) {
   return <p class={`big ${cents < 0 ? 'no' : ''}`} style={{ '--n': Math.max(4, text.length) }}>{text}</p>;
 }
 
-/** `back` lists the pages that can lead here, the default first. */
-export function Screen({ title, back, class: cls = '', before, children }: {
-  title: string; back?: string | string[]; class?: string; before?: ComponentChildren; children: ComponentChildren;
+/** `back` lists the pages that can lead here, the default first. `action` sits opposite the way back. */
+export function Screen({ title, back, action, class: cls = '', before, children }: {
+  title: string; back?: string | string[]; action?: ComponentChildren; class?: string; before?: ComponentChildren; children: ComponentChildren;
 }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   useEffect(() => { document.title = `${title} | Hold`; }, [title]);
@@ -36,7 +36,7 @@ export function Screen({ title, back, class: cls = '', before, children }: {
   }, []);
   return (
     <main id="main" class={`screen ${cls}`}>
-      {up && <a class="back" href={`#/${up}`} onClick={(e) => { e.preventDefault(); goBack(up); }}><Icon name="back" />{NAMES[up] ?? 'Back'}</a>}
+      {up && <div class="top"><a class="back" href={`#/${up}`} onClick={(e) => { e.preventDefault(); goBack(up); }}><Icon name="back" />{NAMES[up] ?? 'Back'}</a>{action}</div>}
       {before && <div id="before">{before}</div>}
       <h1 ref={h1} tabIndex={-1} aria-describedby={before ? 'before' : undefined}>{title}</h1>
       {children}
@@ -65,9 +65,9 @@ export function MoneyField({ label, hint, value, onChange, error }: {
   );
 }
 
-/** `alone`: outside a form, Enter closes the keyboard. `focus`: takes the focus when it appears. */
-export function TextField({ label, value, onChange, error, long, alone, focus }: {
-  label: string; value: string; onChange: (v: string) => void; error?: string; long?: boolean; alone?: boolean; focus?: boolean;
+/** `alone`: outside a form, Enter closes the keyboard. `next`: Enter goes to the next field. `focus`: takes the focus when it appears. */
+export function TextField({ label, value, onChange, error, long, alone, next, focus }: {
+  label: string; value: string; onChange: (v: string) => void; error?: string; long?: boolean; alone?: boolean; next?: boolean; focus?: boolean;
 }) {
   const id = useId();
   useEffect(() => { if (focus) document.getElementById(id)?.focus(); }, []);
@@ -78,8 +78,12 @@ export function TextField({ label, value, onChange, error, long, alone, focus }:
   return (
     <div class="field">
       <label for={id}>{label}</label>
-      {long ? <textarea rows={3} {...shared} /> : <input type="text" autocomplete="off" enterKeyHint={alone ? 'done' : undefined}
-        onKeyDown={(e) => { if (alone && e.key === 'Enter') e.currentTarget.blur(); }} {...shared} />}
+      {long ? <textarea rows={3} {...shared} /> : <input type="text" autocomplete="off" enterKeyHint={alone ? 'done' : next ? 'next' : undefined}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || e.isComposing) return;
+          if (alone) e.currentTarget.blur();
+          if (next) { e.preventDefault(); e.currentTarget.closest('.field')?.nextElementSibling?.querySelector('input')?.focus(); }
+        }} {...shared} />}
       {error && <p id={`${id}h`} class="no">{error}</p>}
     </div>
   );
