@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /** The public address. A shared link needs it in full to show its picture. */
-const SITE = 'https://pause-before-you-buy.github.io/';
+const SITE = 'https://nsdlasagesse.github.io/hold/';
 const address: Plugin = { name: 'address', transformIndexHtml: (html) => html.replaceAll('%SITE%', SITE) };
 
 /** Writes the list of built files into sw.js, so the whole app works offline. */

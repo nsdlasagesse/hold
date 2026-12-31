@@ -20,7 +20,7 @@ All data stays in the browser of the phone. Save a backup from Settings.
 
 ## Install
 
-1. Open the address on the phone: Safari on iPhone, Chrome on Android.
+1. Open https://nsdlasagesse.github.io/hold/ on the phone: Safari on iPhone, Chrome on Android.
 2. iPhone: Share, then Add to Home Screen. Android: browser menu, then Add to Home screen.
 3. Always open Hold from its icon: the installed app keeps its own data.
 
@@ -32,6 +32,7 @@ All data stays in the browser of the phone. Save a backup from Settings.
 | `npm test` | Logic tests |
 | `npm run check` | Types and tests |
 | `npm run build && npm run serve` | Built app on http://127.0.0.1:4319 |
+| `npm run deploy` | Checks, builds and publishes on GitHub Pages. Commit first |
 
 ## Layout
 
