@@ -1,0 +1,42 @@
+/* Tokens, font, type and page frame. The colors come from an engraved green banknote. */
+@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/BricolageGrotesque-latin.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  color-scheme:dark;
+  --bottle:#0C3530;--deep:#072723;--panel:#15463F;--rule:#2B6157;--line:#6FA393;
+  --mint:#E6F4EA;--sage:#A9CDBF;--petal:#8FE0BE;--saffron:#F4BE4F;--on-saffron:#2A1C00;--coral:#FFA08C;
+  --tabs:calc(4rem + env(safe-area-inset-bottom));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bottle);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:1rem 0 calc(var(--tabs) + 1rem)}
+body{margin:0;background:var(--bottle);color:var(--mint);font:400 1.0625rem/1.45 "Bricolage Grotesque",system-ui,sans-serif;font-optical-sizing:auto;-webkit-tap-highlight-color:transparent}
+/* An installed iPhone app follows the phone's text size only through this font. */
+@supports (font:-apple-system-body) and (-webkit-touch-callout:none){html{font:-apple-system-body}body{font-size:1rem}}
+h1,h2,p,ul,ol,dl,dd,fieldset,legend,blockquote{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+fieldset{min-width:0}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+a{color:var(--petal);text-underline-offset:.2em}
+a,button{-webkit-touch-callout:none}
+h1{font-size:1.8rem;font-weight:600;line-height:1.16;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:break-word;outline:none}
+h2{font-size:1.25rem;font-weight:600;line-height:1.3;letter-spacing:-.005em}
+b,dd{font-weight:600}
+small{display:block;font-size:.95rem;color:var(--sage)}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px}
+h1:focus-visible{outline:none}
+.soft{color:var(--sage)}
+.no{color:var(--coral)}
+.go{color:var(--saffron);font-weight:600}
+.icon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.screen{max-width:28rem;margin:0 auto;padding:calc(1.75rem + env(safe-area-inset-top)) 1.5rem calc(var(--tabs) + 2.5rem);display:flex;flex-direction:column;gap:1.25rem}
+.screen form{display:flex;flex-direction:column;gap:1.25rem}
+.screen section{display:flex;flex-direction:column;gap:.75rem;margin-top:1rem}
+.skip{position:absolute;left:1rem;top:-6rem;z-index:9;background:var(--saffron);color:var(--on-saffron);padding:.75rem 1rem;border-radius:1rem}
+.skip:focus{top:1rem}
+.alert{background:var(--panel);padding:calc(1rem + env(safe-area-inset-top)) 1.5rem 1rem;display:grid;gap:.75rem}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:.25rem;min-height:44px;margin:-.75rem 0 -.5rem -.4rem;padding-right:.75rem;text-decoration:none}
+.tabs{position:fixed;inset:auto 0 0;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom);background:var(--deep);display:flex;justify-content:center;z-index:5}
+.tabs a{flex:1;max-width:7rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;font-size:min(.85rem,5.4vw);color:var(--sage);text-decoration:none}
+.tabs a[aria-current]{color:var(--mint);font-weight:600}
+.tabs a[aria-current] .icon{stroke:var(--saffron)}
+.tabs a:focus-visible{outline-offset:-5px}

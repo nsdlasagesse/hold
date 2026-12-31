@@ -1,0 +1,85 @@
+/* Buttons, lists, fields, the rosette and the chart. */
+.btn{display:flex;align-items:center;justify-content:center;gap:.4rem;width:100%;min-height:3.5rem;padding:.6rem 1rem;border-radius:1.1rem;background:var(--saffron);color:var(--on-saffron);font-size:1.15rem;font-weight:600;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+.btn.tall{min-height:4.6rem;font-size:1.3rem}
+.btn.line{background:none;color:var(--mint);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active{transform:scale(.985)}
+.btn.line[aria-pressed=true]{background:var(--panel);box-shadow:inset 0 0 0 2.5px var(--petal)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.75rem}
+.answers{display:grid;gap:.75rem;margin-top:auto}
+.answers.two{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+.big{font-size:min(6.2rem,(min(100vw,28rem) - 3rem) / (var(--n) * .6));font-weight:700;line-height:.95;letter-spacing:-.05em;font-variant-numeric:lining-nums;white-space:nowrap}
+.mid{white-space:nowrap;font-size:2.2rem;font-weight:700;letter-spacing:-.03em}
+.today h1{font-size:1.0625rem;font-weight:400;letter-spacing:0;color:var(--sage)}
+.today .big{margin:-.75rem 0 -.6rem}
+.today .btn.line{margin-top:-.5rem}
+.sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem}
+.sec a,.more{display:inline-flex;align-items:center;min-height:44px}
+.list{border-bottom:1px solid var(--rule)}
+.list .row,.list .line{border-top:1px solid var(--rule)}
+.row{display:flex;align-items:center;gap:.75rem;min-height:3.25rem;padding:.6rem 0;color:inherit;text-decoration:none}
+.row > :first-child{flex:1;min-width:0;overflow-wrap:break-word}
+.row dd,.row .end{text-align:right}
+.row .icon{color:var(--sage)}
+a.row:active{background:var(--panel)}
+.line{padding:.8rem 0}
+.line p{display:flex;justify-content:space-between;gap:1rem}
+.bar{display:block;height:.6rem;margin-top:.5rem;border-radius:.3rem;background:var(--deep);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--petal)}
+.bar.over i{background:var(--coral)}
+.field{display:grid;gap:.4rem}
+.field > label,.pick legend{font-weight:600}
+.field input,.field textarea{width:100%;min-height:3.25rem;padding:.7rem 1rem;border:0;border-radius:.9rem;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);-webkit-appearance:none;appearance:none}
+.field textarea{resize:vertical;line-height:1.4}
+.field ::placeholder{color:var(--sage);opacity:1}
+.field [aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--coral)}
+.field > p:empty{display:none}
+.money{position:relative}
+.money span{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--sage)}
+.money input{padding-left:2.2rem;font-weight:600}
+.pick{display:flex;flex-wrap:wrap;gap:.6rem}
+.pick legend{margin-bottom:.5rem}
+.pick label{position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:2.9rem;padding:.3rem 1rem;border-radius:1.5rem;box-shadow:inset 0 0 0 1.5px var(--line)}
+.pick input:checked + span{background:var(--mint);color:var(--bottle);box-shadow:none;font-weight:600}
+.pick input:focus-visible + span{outline:3px solid var(--saffron);outline-offset:3px}
+.sum{padding:.9rem 0;border-block:1px solid var(--rule)}
+.note{padding:1rem;border-radius:.9rem;background:var(--panel)}
+.file{position:relative}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.file:focus-within{outline:3px solid var(--saffron);outline-offset:3px}
+blockquote{padding:1rem 0;border-block:1px solid var(--rule)}
+/* The gate fills the phone: the question in the middle, the answers under the thumb. */
+.gate{min-height:100dvh;padding-bottom:calc(1.75rem + env(safe-area-inset-bottom))}
+body:has(.tabs) .gate{padding-bottom:calc(var(--tabs) + 2rem)}
+.gate > form{flex:1}
+.gate > form > .btn:last-child{margin-top:auto}
+.seal{display:grid;justify-items:center;gap:.6rem;text-align:center}
+.seal .item{justify-self:start;text-align:left}
+.rosette{fill:none;stroke:var(--rule);stroke-width:1;max-width:100%}
+.rosette .on{stroke:var(--petal);stroke-width:1.5}
+.rosette .new ellipse{stroke-dasharray:1;animation:engrave .7s calc(var(--k) * 45ms) ease-out backwards}
+@keyframes engrave{from{stroke-dashoffset:1;opacity:0}}
+.against{display:grid;gap:.6rem}
+.against li:first-child{color:var(--coral);font-weight:600}
+.qa{display:grid;gap:.9rem}
+.months{display:flex;align-items:center;justify-content:space-between}
+.months button{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line)}
+.months button:disabled{opacity:.4;cursor:default}
+.months p{font-weight:600}
+.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:1.25rem .75rem}
+.seals a{display:grid;justify-items:center;gap:.15rem;color:inherit;text-decoration:none;text-align:center;font-size:.95rem;line-height:1.25;overflow-wrap:anywhere}
+.chart{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:min(.35rem,1.4vw);align-items:end;height:9.6rem;padding-top:1rem}
+.chart > span{display:grid;justify-items:stretch;align-content:end;text-align:center;line-height:1.5rem;font-size:min(.95rem,4.4vw);color:var(--sage)}
+.chart > span i{background:var(--petal);border-radius:.25rem .25rem 0 0}
+.chart .now{color:var(--mint);font-weight:700}
+.chart .goal{position:absolute;inset-inline:0;border-top:1.5px dashed var(--line)}
+.chart .goal span{position:absolute;right:0;bottom:.1rem;font-style:normal;font-size:.9rem;color:var(--sage)}
+.rules{display:grid;gap:1.4rem}
+dialog{width:min(24rem,calc(100% - 2rem));border:0;border-radius:1.4rem;padding:1.5rem;background:var(--panel);color:var(--mint)}
+dialog[open]{display:grid;gap:1rem}
+dialog::backdrop{background:#04191699}
+.toasts{position:fixed;inset:auto 1rem calc(var(--tabs) + .75rem);z-index:6;display:grid;justify-items:center;pointer-events:none}
+.toasts p{padding:.8rem 1.2rem;border-radius:1rem;background:var(--mint);color:var(--bottle);font-weight:600;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.answers.two > :last-child:nth-child(odd){grid-column:1/-1}
