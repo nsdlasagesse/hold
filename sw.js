@@ -1,6 +1,6 @@
 /** Offline cache. The build fills in the version and the list of files. */
-const CACHE = 'hold-' + "65c1c5248ec8";
-const FILES = ["./","assets/index-CH3U7dem.css","assets/index-Dvkvnttw.js","fonts/BricolageGrotesque-latin.woff2","fonts/licenses/BricolageGrotesque-OFL.txt","icon-180.png","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"];
+const CACHE = 'hold-' + "8affa037186d";
+const FILES = ["./","assets/index-Bm_CNDjJ.css","assets/index-DnxlrxtR.js","fonts/BricolageGrotesque-latin.woff2","fonts/licenses/BricolageGrotesque-OFL.txt","icon-180.png","icon-192.png","icon-512.png","icon.svg","index.html","manifest.webmanifest"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
